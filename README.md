@@ -2,6 +2,16 @@
 
 A small Windows tray app for Counter-Strike 2. Press `Alt+F10` and the last 60 seconds are saved as an MP4. The interface is in Turkish.
 
+## Download
+
+**[Download CS2-Clip.zip](https://github.com/fettah-9/cs2-clip/releases/latest/download/CS2-Clip.zip)**
+
+1. Extract the zip and open `CS2 Clip Setup.exe`.
+2. Windows may show a blue warning because the program is not signed. Choose "More info", then "Run anyway".
+3. Start CS2 and press `Alt+F10` to save a clip. Double-click the tray icon to open your clips.
+
+The program does not start with Windows. Open it from the desktop shortcut. To remove it, use Windows Settings, Apps.
+
 ## What it does
 
 - Records only while CS2 is running. When the game closes, recording stops and the memory is released.
@@ -53,5 +63,9 @@ To make an installer, copy the exe under a name that contains "Setup", such as `
 - It records the primary monitor, so anything you alt-tab to is in the clip.
 - The mouse pointer is not recorded.
 - Clips are always 1920x1080. Other resolutions are stretched to fit.
+
+## License
+
+Free to use, change and share under the [MIT License](LICENSE). Libraries it contains are listed in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
 
 Not affiliated with Valve.
