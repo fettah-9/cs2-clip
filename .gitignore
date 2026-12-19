@@ -1,0 +1,5 @@
+target/
+dagitim/
+*.exe
+*.zip
+*.mp4
