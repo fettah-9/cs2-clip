@@ -1,44 +1,42 @@
-﻿# cs2-clip tasarımı
+# cs2-clip design
 
-Tarih: 2026-12-19. Durum: onaylandı.
+Date: 2026-12-19. Status: built.
 
-## Amaç
+## Goal
 
-CS2 oynarken kısayola basınca son 60 saniyeyi kaydeden, oyuna yük bindirmeyen bir Windows uygulaması. Klipler ayrı bir pencerede görüntülenir ve düzenlenir.
+A Windows app that saves the last 60 seconds of Counter-Strike 2 on a hotkey without slowing the game down. Clips are viewed and edited in a separate window.
 
-## Hedef sistem
+## Recorder
 
-Windows 11, RTX 3050 Laptop (NVENC), 1920x1080 144 Hz, 16 GB RAM.
+- Lives in the tray. Records only while `cs2.exe` is running; when it closes, recording stops and the memory is released.
+- Menu (shown in Turkish): open clips, open folder, pause, exit.
+- `Alt+F10` saves the last 60 seconds and plays a short sound. If less has been recorded, it saves what there is.
+- Video: DXGI Desktop Duplication, 1080p 60 FPS, hardware H.264, 20 Mbps, a keyframe at least every 0.5 seconds.
+- Audio track 1: system sound (WASAPI loopback). Audio track 2: microphone.
+- Some outputs report their sound over 100 ms late. The delay is measured with a very quiet, high sweep when recording starts, and subtracted.
+- Compressed video and PCM audio stay in RAM. The disk is written only on the hotkey.
+- Output: `Videos\CS2 Clips\YYYY-MM-DD_HH-MM-SS.mp4`.
 
-## Kaydedici
+## Clip window
 
-- Tray'de çalışır. Yalnızca `cs2.exe` açıkken kaydeder, kapanınca durur ve RAM'i bırakır. Menü: Düzenle, Klasörü aç, Duraklat, Çıkış.
-- `Alt+F10` son 60 saniyeyi kaydeder ve kısa bir ses çalar. Buffer dolmadıysa eldeki kısım kaydedilir.
-- Görüntü: DXGI Desktop Duplication, 1080p 60 FPS, H.264 NVENC, 20 Mbps, en fazla 0,5 saniyelik keyframe aralığı.
-- Ses kanalı 1: sistem sesi (WASAPI loopback). Ses kanalı 2: mikrofon.
-- Sıkıştırılmış paketler RAM'de tutulur (yaklaşık 150 MB). Diske yalnızca kısayola basılınca yazılır.
-- Çıktı: `Videos\CS2 Clips\YYYY-MM-DD_HH-MM-SS.mp4`.
+- A separate process with its own WebView2 window, so it uses resources only while open.
+- Gallery of every clip in the folder with thumbnails, newest first. Exported clips carry an "edited" label.
+- Right-click: rename, or delete to the Recycle Bin.
+- Clip screen: preview, trim at both ends, separate game and microphone volume (0 to 200%) and mute.
+- Export writes a new file. Video is not re-encoded; the two sounds are mixed into one track. The start moves back to the nearest keyframe.
 
-## Düzenleyici
+## Out of scope
 
-- Ayrı pencere (WebView2), yalnızca açılınca kaynak kullanır.
-- Galeri: klasördeki tüm klipler küçük resimle, en yenisi üstte. Dışa aktarılanlar "düzenlendi" etiketi taşır.
-- Sağ tık: yeniden adlandır, sil (Geri Dönüşüm Kutusu'na).
-- Klip ekranı: önizleme, baştan ve sondan kesme, oyun ve mikrofon için ayrı ses düzeyi (%0-200) ve susturma.
-- Dışa aktarma yeni dosya yazar. Video yeniden sıkıştırılmaz, iki ses tek kanalda birleşir. Başlangıç en yakın keyframe'e kayar.
+- Kill detection.
+- Injection, hooks or memory reading in the game.
 
-## Yapılmayacaklar
+## Known limits
 
-- Kill algılama yok.
-- Oyuna inject, hook veya bellek okuma yok.
+- The screen is recorded, so the desktop is in the clip after an alt-tab.
+- Other people's voices in Discord stay on the system sound track.
 
-## Bilinen sınırlar
+## Approaches considered
 
-- Ekran kaydedilir; alt-tab yapılırsa masaüstü de klibe girer.
-- Discord'daki diğer kişilerin sesi sistem sesi kanalında kalır.
-
-## Yaklaşımlar
-
-- **Rust (seçilen):** tek küçük exe, düşük RAM, ek program gerektirmez.
-- **C#:** daha hızlı geliştirilir, daha çok RAM kullanır.
-- **ffmpeg'i arkada çalıştırmak:** en kolayı, ancak sistem sesini doğrudan yakalayamaz.
+- **Rust (chosen):** one small exe, low RAM, nothing else to install.
+- **C#:** faster to write, uses more RAM.
+- **ffmpeg in the background:** easiest, but cannot capture system sound directly.
